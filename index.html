@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The 1000-Piece Puzzle — Student Chart Packet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap');
+
+  :root {
+    --navy: #0c1a2e;
+    --med-blue: #4a90c4;
+    --light-blue: #6db5e0;
+    --dark-card: #132238;
+    --border: #1e3554;
+    --text-primary: #e8f0f8;
+    --text-muted: #8abed4;
+    --text-dim: #5a7a94;
+    --success: #34d399;
+    --bg-locked: #0a1420;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--navy) 0%, #081220 100%);
+    font-family: 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .header {
+    padding: 28px 20px 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+  }
+  .header-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-size: 24px;
+    font-family: Georgia, serif;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 2px;
+  }
+  .header .subtitle {
+    font-size: 18px;
+    font-family: Georgia, serif;
+    font-style: italic;
+    color: var(--light-blue);
+  }
+
+  /* Unlock input */
+  .unlock-bar {
+    padding: 16px 20px;
+    background: rgba(0,0,0,0.15);
+    border-bottom: 1px solid var(--border);
+  }
+  .unlock-row {
+    display: flex;
+    gap: 8px;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+  .unlock-input {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--dark-card);
+    color: var(--text-primary);
+    font-size: 15px;
+    outline: none;
+    font-family: monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .unlock-input::placeholder { color: var(--text-dim); }
+  .unlock-input:focus { border-color: var(--med-blue); }
+  .unlock-btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    background: var(--med-blue);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .unlock-btn:hover { background: #3a7db0; }
+  .unlock-btn:active { background: #2e6a9a; }
+
+  .feedback {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 20px;
+    animation: fadeIn 0.3s ease;
+  }
+  .feedback.success { color: var(--success); }
+  .feedback.error { color: #f87171; }
+  .feedback.info { color: var(--text-muted); }
+
+  /* Progress bar */
+  .progress-bar {
+    padding: 12px 20px;
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+  }
+  .progress-dot {
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    transition: background 0.5s ease;
+  }
+  .progress-dot.active { background: var(--med-blue); }
+
+  /* Phase cards */
+  .phases-container { padding: 8px 16px; }
+
+  .phase-card {
+    background: var(--dark-card);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    animation: slideIn 0.4s ease;
+  }
+
+  .phase-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text-primary);
+    font-family: inherit;
+  }
+  .phase-icon { font-size: 22px; }
+  .phase-title { font-size: 15px; font-weight: 700; }
+  .phase-puzzle { font-size: 12px; color: var(--text-muted); font-style: italic; }
+  .phase-arrow {
+    font-size: 18px;
+    color: var(--text-dim);
+    transition: transform 0.2s ease;
+  }
+  .phase-arrow.open { transform: rotate(180deg); }
+
+  .phase-content {
+    padding: 4px 16px 20px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .phase-content.open { display: block; }
+
+  /* Content sections */
+  h2.section-heading {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 24px 0 12px;
+    font-family: Georgia, serif;
+  }
+  h3.section-subheading {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--light-blue);
+    margin: 16px 0 8px;
+  }
+  .section-text {
+    font-size: 14px;
+    color: var(--text-primary);
+    line-height: 1.6;
+    margin: 0 0 8px;
+    opacity: 0.9;
+  }
+
+  /* Tables */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 8px 0;
+  }
+  .data-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.5;
+    vertical-align: top;
+  }
+  .data-table td.label {
+    font-weight: 700;
+    color: var(--light-blue);
+    white-space: nowrap;
+    width: 35%;
+  }
+  .data-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+  /* Timeline */
+  .timeline-row {
+    display: flex;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(30,53,84,0.5);
+    font-size: 13px;
+  }
+  .timeline-date {
+    font-weight: 700;
+    color: var(--med-blue);
+    min-width: 55px;
+    flex-shrink: 0;
+  }
+  .timeline-desc { color: var(--text-primary); line-height: 1.4; }
+
+  /* Week timeline */
+  .week-block {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .week-block:nth-child(odd) { background: rgba(255,255,255,0.02); }
+  .week-label { font-weight: 700; color: var(--med-blue); margin-bottom: 6px; }
+  .week-detail { color: var(--text-primary); line-height: 1.5; }
+
+  /* Bullets */
+  .bullet-list {
+    margin: 6px 0;
+    padding-left: 20px;
+  }
+  .bullet-list li {
+    color: var(--text-primary);
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 4px;
+  }
+  .bullet-list li strong { color: var(--light-blue); }
+
+  /* Highlight box */
+  .highlight-box {
+    background: rgba(52,211,153,0.08);
+    border: 1px solid rgba(52,211,153,0.2);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    font-size: 13px;
+    color: var(--success);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  /* Discussion box */
+  .discussion-box {
+    background: linear-gradient(135deg, rgba(74,144,196,0.12) 0%, rgba(74,144,196,0.05) 100%);
+    border: 1px solid rgba(74,144,196,0.25);
+    border-left: 3px solid var(--med-blue);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 20px 0 8px;
+  }
+  .discussion-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--med-blue);
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .discussion-text {
+    font-size: 15px;
+    color: var(--text-primary);
+    line-height: 1.5;
+  }
+
+  /* Locked phases */
+  .locked-section { padding: 0 16px; }
+  .locked-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    text-align: center;
+    margin: 16px 0 12px;
+  }
+  .locked-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .locked-card {
+    background: var(--bg-locked);
+    border-radius: 10px;
+    padding: 16px 20px;
+    border: 1px dashed var(--border);
+    text-align: center;
+    min-width: 100px;
+    flex: 1 1 calc(50% - 4px);
+    max-width: calc(50% - 4px);
+    opacity: 0.6;
+  }
+  .locked-card svg { width: 80px; height: 67px; opacity: 0.4; }
+  .locked-phase-num { font-size: 11px; color: var(--text-dim); margin-top: 6px; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">Medically Complex Case</div>
+  <h1>The 1000-Piece Puzzle</h1>
+  <div class="subtitle">With No Box Lid</div>
+</div>
+
+<div class="unlock-bar">
+  <div class="unlock-row">
+    <input type="text" id="codeInput" class="unlock-input" placeholder="Enter unlock code..." autocomplete="off" autocapitalize="characters">
+    <button class="unlock-btn" onclick="handleUnlock()">Unlock</button>
+  </div>
+  <div id="feedback" class="feedback"></div>
+</div>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="phases-container" id="phasesContainer"></div>
+
+<div class="locked-section" id="lockedSection"></div>
+
+<div style="height:40px"></div>
+
+<script>
+const phases = [
+  {
+    id: 1, code: "OPEN", title: "Patient Introduction", puzzle: "Opening the Box", icon: "📋",
+    sections: [
+      { type: "heading", text: "Referral Information" },
+      { type: "text", text: "A 56-year-old male is being evaluated for inpatient rehabilitation following a prolonged acute hospital stay. He was involved in a helmeted bicycle vs. SUV collision resulting in extensive polytrauma. The PM&R evaluation is being conducted on Day 35 post-injury." },
+      { type: "heading", text: "What You Know So Far" },
+      { type: "table", rows: [
+        ["Age / Sex", "56-year-old male"],
+        ["Day of Injury", "Day 0"],
+        ["Mechanism of Injury", "Helmeted bicycle vs. SUV"],
+        ["Day of Evaluation", "Day 35 post-injury"],
+        ["Prior Level of Function", "Independent with all self-care and mobility"],
+        ["Occupation", "University professor"],
+        ["Athletic History", "Ironman triathlete"],
+        ["Home Environment", "House with 1 step to enter; lives with wife and three children (high school and college age)"],
+        ["PMH", "Crohn\u2019s Disease s/p ileocecotomy"],
+      ]},
+      { type: "discussion", text: "Based on this information alone, what questions are forming in your mind? What do you want to know next? What mechanism-of-injury concerns are you generating?" },
+    ]
+  },
+  {
+    id: 2, code: "CHART", title: "Chart Review", puzzle: "Sorting the Edge Pieces", icon: "🏥",
+    sections: [
+      { type: "heading", text: "Primary Diagnoses" },
+      { type: "bullets", items: [
+        "TBI with R frontal and L middle cranial fossa epidural hematomas (EDH), parafalcine subdural hematoma (SDH), and R frontal lobe contusions with pneumocephalus",
+        "Multiple facial fractures",
+        "Bilateral inferior and superior pubic rami fractures",
+        "R sacral ala fractures with widening of R SI joint",
+        "R tibia and fibula fractures",
+        "L wrist fracture, 1st metacarpal fracture, triquetral fractures",
+        "Rib fractures"
+      ]},
+      { type: "heading", text: "Surgical Timeline" },
+      { type: "timeline", rows: [
+        ["Day 0", "Exploratory laparotomy with pericardial window, R thoracotomy, wedge resection, wound vac placement"],
+        ["Day 0", "IR embolization of anterior division of L iliac artery"],
+        ["Day 1", "Exploratory laparotomy, control of renal hilar bleeding"],
+        ["Day 2", "Exploratory laparotomy, gastrotomy, partial abdominal closure and abthera, R thoracotomy, chest tube placement and closure"],
+        ["Day 2", "I&D, RLE external fixator, LUE external fixator"],
+        ["Day 2", "G-tube placement"],
+        ["Day 4", "Exploratory laparotomy, tracheostomy, abdominal closure"],
+        ["Day 9", "Anterior pelvic external fixator, R SI screw"],
+        ["Day 11", "Facial fracture ORIF"],
+        ["Day 16", "ORIF R proximal tibia, removal of knee-spanning external fixator"],
+        ["Day 19", "Bronchoscopy / BAL"],
+        ["Day 26", "ORIF L wrist"],
+        ["Day 27", "Bedside removal of hybrid arch bars and screws from mandible and maxilla"],
+        ["Day 30", "Tracheostomy decannulation"],
+      ]},
+      { type: "heading", text: "Hospital Course Complications" },
+      { type: "richBullets", items: [
+        ["Respiratory:", " Tracheostomy Day 4, decannulated Day 30. Tolerating room air at time of eval."],
+        ["Nutrition:", " G-tube placed Day 2. Tolerating continuous tube feeds at time of eval."],
+        ["Infection:", " Ventilator-associated pneumonia (VAP) treated with 7-day course of meropenem/vancomycin (completed Day 21)."],
+        ["Sodium:", " Hypernatremia followed by hyponatremia secondary to overcorrection and SIADH."],
+        ["Neurologic:", " NSGY consulted; no surgical intervention recommended. Seizure prophylaxis with fosphenytoin completed. EEG Day 15: encephalopathy, no seizures. Evidence of paroxysmal sympathetic hyperactivity (PSH) during acute course, managed with clonidine."],
+        ["Bladder:", " Condom catheter for incontinence at time of eval."],
+        ["DVT prophylaxis:", " Negative BLE dopplers Day 34."],
+      ]},
+      { type: "heading", text: "Weight-Bearing Status at Time of Evaluation" },
+      { type: "table", rows: [
+        ["RLE", "Non-weight-bearing"],
+        ["LLE", "Non-weight-bearing"],
+        ["LUE", "Non-weight-bearing"],
+        ["RUE", "No restrictions"],
+      ]},
+      { type: "discussion", text: "Three of four extremities are NWB. Given everything you have read, what do you expect this patient to look like when you walk into his room? What would you include in your examination?" },
+    ]
+  },
+  {
+    id: 3, code: "PUZZLE", title: "Hypotheses & Expected Problems", puzzle: "Grouping by Color", icon: "🧩",
+    sections: [
+      { type: "heading", text: "Build Your Expected Problem List" },
+      { type: "text", text: "Using everything you\u2019ve read so far, generate an expected problem list and hypothesis list. Consider organizing by body system or ICF domain." },
+      { type: "heading", text: "Consider These Domains" },
+      { type: "bullets", items: ["Neurologic / Cognitive","Musculoskeletal / Orthopedic","Cardiopulmonary","Integumentary","Gastrointestinal / Nutrition","Vision","Psychosocial / Behavioral"] },
+      { type: "discussion", text: "What problems do you predict? What red or yellow flags would you screen for? What outcome measures would you select and why? Given his NWB status on three extremities \u2014 what is even realistic for this eval?" },
+    ]
+  },
+  {
+    id: 4, code: "EVAL", title: "PT Evaluation & Rehab Admission", puzzle: "Assembling the Picture", icon: "🔍",
+    sections: [
+      { type: "heading", text: "PT Evaluation \u2014 Day 35" },
+      { type: "table", rows: [
+        ["Height / Weight", "6\u20193\u201D / 156 lbs"],
+        ["Arousal", "Comfortable resting in bed. Interactive. Eyes closed majority of time with intermittent brief eye opening. Able to nod yes/no appropriately. Occasional appropriate verbalizations."],
+        ["Pain Report", "Denies chest pain, SOB, abdominal pain, nausea/vomiting, pain (reliability limited by cognitive status)"],
+        ["Continence", "Condom catheter"],
+        ["Nutrition", "Continuous tube feeds via G-tube"],
+        ["Respiratory", "Tolerating room air, decannulated Day 30"],
+      ]},
+      { type: "heading", text: "Interdisciplinary Snapshot \u2014 Admission to Rehab" },
+      { type: "subheading", text: "PT (Day 35)" },
+      { type: "bullets", items: ["Eyes closed, intermittent eye opening, nods yes/no","Total assist x3 for all transfers","NWB RLE, LLE, LUE","Recliner wheelchair with seatbelt; restless, pulling self up when seatbelt not attached"] },
+      { type: "highlight", text: "Careset Score: 9" },
+      { type: "subheading", text: "OT (Day 33)" },
+      { type: "bullets", items: ["Eyes closed most of session","Able to state name","Repeated unrelated number sequence","Identified therapist shirt as \u201Cpurple\u201D (actually hunter green)","Restless, pulling self up in chair when seatbelt not attached"] },
+      { type: "subheading", text: "SLP (Day 34)" },
+      { type: "bullets", items: ["Deficits across all cognitive-linguistic domains","Maximum support required; inconsistent responses and accuracy","Clinical indicators concerning for aspiration","Not appropriate for further swallowing testing at this time"] },
+      { type: "highlight", text: "Recommendation: NPO" },
+      { type: "heading", text: "Additional Clinical Notes" },
+      { type: "richBullets", items: [
+        ["Medications at eval:", " Bromocriptine (neurostimulation), propranolol (PSH), tramadol (pain), 4-post RFSB"],
+        ["Vision:", " Traumatic optic neuropathy, R > L. Unable to fixate or track. Ophthalmology consulted in acute."],
+        ["MRI Brain Day 57 (upcoming):", " Will show siderosis and chronic-appearing subdural overlying R parietal convexity. No large confluent infarct."],
+      ]},
+      { type: "discussion", text: "This is a 56-year-old Ironman triathlete who is now eyes-closed, nonverbal, total assist, and NPO. What does your first treatment session look like? What are your short-term goals? Who else is on the team?" },
+    ]
+  },
+  {
+    id: 5, code: "REHAB", title: "Rehab Course & Complications", puzzle: "Pieces That Don\u2019t Fit", icon: "⚡",
+    sections: [
+      { type: "heading", text: "Rehabilitation Timeline: Key Milestones" },
+      { type: "weekTimeline", items: [
+        { week: "Rehab Week 1 (Days 35\u201341)", detail: "Eyes closed ~90% of sessions. Total Ax3 for all transfers. Attempting basic command following (cervical extension, reaching for cones) with limited success. Blink-to-threat positive R eye when lid held open. Cannot fixate or track. Wife education on brain injury basics initiated." },
+        { week: "Rehab Week 2 (Days 42\u201348)", detail: "Intermittent eye contact. MWC propulsion trialed (R UE only, 15-sec intervals). Beginning UE exercises with total assist. R knee PROM severely limited by pain and grimacing. Significant cognitive fatigue. Sister education ongoing. Still needing total assist for all functional mobility." },
+        { week: "Rehab Week 3 (Days 49\u201355)", detail: "Interval training initiated. Balloon toss ~75% accuracy to voice. Able to hold appropriate conversation about IronMan and recall running locations (Day 52). Perseveration and agitation increasing. Dependent for all transfers. WC propulsion with assist." },
+        { week: "Rehab Week 4 (Days 56\u201362)", detail: "MAJOR: Pelvic ex-fix removed Day 53 \u2192 upgraded to WBAT BLE. First STS attempts with MinAx2. Significant pain with standing. Two areas of bony end-feel in R quad identified \u2014 MD alerted (heterotopic ossification). First ambulation attempts with bilateral PFWW. Max encouragement needed; patient fearful, resisting upright posture. CPM initiated for R knee. Ultralight WC trialed." },
+        { week: "Rehab Week 5 (Days 63\u201369)", detail: "Ambulation progressing but with extreme resistance, forward-flexed posture, and yelling at therapists. Patient perseverating on pain, fatigue, wanting to sit/lie down. Wife present \u2014 sometimes helpful, sometimes escalating. Max verbal encouragement and de-escalation throughout. CPM tolerance improving. R knee flexion limited by HO and pain." },
+        { week: "Rehab Week 6 (Days 70\u201376)", detail: "Increased frustration but increasingly redirectable. Improved memory \u2014 recalling breakfast, yesterday\u2019s therapy activities, daughter\u2019s visit. Gait endurance increasing. Step-through pattern emerging. Gait speed approaching 0.45 m/s. Ultralight WC spec\u2019d. Stair training initiated (4 steps x2). Family education: daughter and sister trained on brain injury management, redirection, behavioral expectations." },
+        { week: "Rehab Week 7 (Days 77\u201381)", detail: "Family training intensifies: wife, sister, daughter trained on STS, gait with L platform WW, CPM setup, turning techniques, cueing strategies. Patient demonstrating independence in mobility with supervision (for low vision). Wife demonstrating independence with transfers and CPM. Discharge planning finalized." },
+      ]},
+      { type: "heading", text: "Complications Discovered During Rehab" },
+      { type: "subheading", text: "R Distal Femur Heterotopic Ossification (HO)" },
+      { type: "bullets", items: ["Identified Day 54: two areas of tenderness to palpation in R quad (vastus medialis and vastus lateralis) with bony end-feel","R femur x-ray Day 54: dystrophic calcification within soft tissues adjacent to distal diaphysis of R femur","Triple phase bone scan: two distinct areas of increased radiotracer uptake in R distal thigh, one area in L mid thigh"] },
+      { type: "highlight", text: "Management: Alendronate 70mg PO weekly x 8 weeks (started Day 56). CPM daily (progressed to 0\u201385\u00B0 at 110 deg/min for 40 min). TENS and white noise for pain management during ROM." },
+      { type: "subheading", text: "Traumatic Optic Neuropathy" },
+      { type: "bullets", items: ["R > L vision loss. New blindness.","Low vision precautions integrated into all therapy and transfers","CAT consult for accessible phone use","Outpatient neuro-ophthalmology follow-up recommended when mental status improves"] },
+      { type: "subheading", text: "Agitation & Behavioral Challenges" },
+      { type: "bullets", items: ["Perseveration: \u201CWhy am I here?\u201D \u201CLeave me alone\u201D \u201CJust five more minutes\u201D \u201CI need to sit down\u201D","Resistance to therapy: pushing back during ambulation, refusing to stand, telling therapists to stop","Yelling at therapists during gait training","Arguments with wife during therapy sessions","De-escalation techniques used consistently; goal-setting with specific numeric targets (\u201C20 steps\u201D, \u201C80 feet x3\u201D) effective"] },
+      { type: "highlight", text: "Medication changes: Propranolol d/c Day 48. Gabapentin continued for agitation/sleep. Remeron added Day 54 for mood. Methylphenidate decreased Day 80 due to overstimulation." },
+      { type: "discussion", text: "The patient is yelling, pushing back, and refusing to walk. His wife is watching from the hallway. Is this a behavior problem or a brain injury? How do you navigate this moment? What does \u2018progress\u2019 even look like in a case like this?" },
+    ]
+  },
+  {
+    id: 6, code: "HOME", title: "Discharge Summary", puzzle: "Stepping Back to See the Whole Picture", icon: "🏠",
+    sections: [
+      { type: "heading", text: "Discharge Status \u2014 Day 81" },
+      { type: "table", rows: [
+        ["Days Post-Injury", "81"],
+        ["Days in IPR", "~46"],
+        ["Careset Admission", "9"],
+        ["Careset Discharge", "78"],
+        ["Disposition", "Home with wife; 24/7 hands-on assist required"],
+      ]},
+      { type: "heading", text: "Discharge by Discipline" },
+      { type: "subheading", text: "Physical Therapy" },
+      { type: "bullets", items: ["Supervised for all mobility secondary to low vision","Ambulating with L platform wheeled walker","Ultralight manual wheelchair for longer distances","Manages 12 stairs with supervision","R quad HO: CPM at 0\u201385\u00B0, 110 deg/min, 40 min daily","Ongoing deficits: strength, endurance, balance, ROM, vision, pain"] },
+      { type: "highlight", text: "Recommendation: Home health PT" },
+      { type: "subheading", text: "Occupational Therapy" },
+      { type: "bullets", items: ["Total A to Min A for self-care; Mod A for transfers","Limited by decreased vision, balance, memory/cognition, verbal agitation","Benefits from 1-step verbal directional cues","Wife, sister, daughter educated on self-care, transfers, DME, behavior management, low vision techniques"] },
+      { type: "highlight", text: "Recommendation: 24/7 hands-on assist at home; tub bench with back for bathing" },
+      { type: "subheading", text: "Speech-Language Pathology" },
+      { type: "bullets", items: ["O-Log: 24/30 \u2014 indicates ongoing post-traumatic amnesia (PTA)","Diet: Dysphagia Level II with thin liquids","Total assist for tray setup secondary to new blindness","Moderate to max assist for feeding; moderate pocketing in L buccal cavity","Medications taken via PEG tube (sometimes too behavioral to take PO)"] },
+      { type: "highlight", text: "Recommendation: Continue 1:1 assist with meals; aspiration precautions" },
+      { type: "heading", text: "Discharge Services & DME" },
+      { type: "table", rows: [
+        ["Home Services", "PT, OT, SLP, Nurse, Aide, Social Work, Psych RN"],
+        ["DME Ordered", "Hospital bed with gel overlay, bilateral platform WW, CPM machine, tub bench with back, ultralight manual wheelchair"],
+        ["Key Follow-Ups", "Orthopedic surgeons (WB status LUE), neuro-ophthalmology, sodium monitoring, alendronate course completion (~Day 112)"],
+      ]},
+      { type: "heading", text: "Medications at Discharge" },
+      { type: "richBullets", items: [
+        ["Neurostimulation:", " Bromocriptine 10mg BID, donepezil 10mg QHS, methylphenidate 5mg BID"],
+        ["Agitation/Sleep:", " Gabapentin 300/300/600, melatonin 3mg QHS, Remeron 30mg QHS, Zyprexa 5mg QHS, PRN Ambien 2.5mg"],
+        ["Pain:", " Tylenol 650mg Q8H, tramadol 50mg TID PRN"],
+        ["HO Management:", " Alendronate 70mg weekly (through ~Day 112)"],
+        ["Other:", " NaCl 1g TID (SIADH)"],
+      ]},
+      { type: "discussion", text: "Careset 9 to 78. Eyes closed and total assist to supervised ambulation and going home. Using the ICF model, describe this patient at discharge. If you were the home health PT picking up this case, what does your first visit look like?" },
+    ]
+  },
+];
+
+// State
+const unlocked = new Set();
+let expandedPhase = null;
+
+function renderSection(s) {
+  switch (s.type) {
+    case "heading":
+      return `<h2 class="section-heading">${s.text}</h2>`;
+    case "subheading":
+      return `<h3 class="section-subheading">${s.text}</h3>`;
+    case "text":
+      return `<p class="section-text">${s.text}</p>`;
+    case "table":
+      return `<table class="data-table"><tbody>${s.rows.map(([l,v],i) =>
+        `<tr><td class="label">${l}</td><td>${v}</td></tr>`).join("")}</tbody></table>`;
+    case "timeline":
+      return s.rows.map(([d,p]) =>
+        `<div class="timeline-row"><span class="timeline-date">${d}</span><span class="timeline-desc">${p}</span></div>`).join("");
+    case "weekTimeline":
+      return s.items.map(it =>
+        `<div class="week-block"><div class="week-label">${it.week}</div><div class="week-detail">${it.detail}</div></div>`).join("");
+    case "bullets":
+      return `<ul class="bullet-list">${s.items.map(b => `<li>${b}</li>`).join("")}</ul>`;
+    case "richBullets":
+      return `<ul class="bullet-list">${s.items.map(([bold,rest]) =>
+        `<li><strong>${bold}</strong>${rest}</li>`).join("")}</ul>`;
+    case "highlight":
+      return `<div class="highlight-box">${s.text}</div>`;
+    case "discussion":
+      return `<div class="discussion-box"><div class="discussion-label">Stop &amp; Discuss</div><div class="discussion-text">${s.text}</div></div>`;
+    default: return "";
+  }
+}
+
+function render() {
+  // Progress bar
+  document.getElementById("progressBar").innerHTML = phases.map(p =>
+    `<div class="progress-dot${unlocked.has(p.id) ? " active" : ""}"></div>`).join("");
+
+  // Unlocked phases
+  const unlockedPhases = phases.filter(p => unlocked.has(p.id));
+  document.getElementById("phasesContainer").innerHTML = unlockedPhases.map(p => {
+    const isOpen = expandedPhase === p.id;
+    return `<div class="phase-card">
+      <button class="phase-header" onclick="togglePhase(${p.id})">
+        <span class="phase-icon">${p.icon}</span>
+        <div style="flex:1">
+          <div class="phase-title">Phase ${p.id}: ${p.title}</div>
+          <div class="phase-puzzle">${p.puzzle}</div>
+        </div>
+        <span class="phase-arrow${isOpen ? " open" : ""}">▼</span>
+      </button>
+      <div class="phase-content${isOpen ? " open" : ""}">
+        ${p.sections.map(renderSection).join("")}
+      </div>
+    </div>`;
+  }).join("");
+
+  // Locked phases
+  const lockedPhases = phases.filter(p => !unlocked.has(p.id));
+  const lockedEl = document.getElementById("lockedSection");
+  if (lockedPhases.length > 0) {
+    lockedEl.innerHTML = `
+      <div class="locked-label">${lockedPhases.length} phase${lockedPhases.length > 1 ? "s" : ""} remaining</div>
+      <div class="locked-grid">
+        ${lockedPhases.map(p => `<div class="locked-card">
+          <svg viewBox="0 0 120 100">
+            <path d="M10,5 L45,5 C45,5 48,-8 60,-8 C72,-8 75,5 75,5 L110,5 L110,40 C110,40 123,43 123,53 C123,63 110,66 110,66 L110,95 L75,95 C75,95 72,108 60,108 C48,108 45,95 45,95 L10,95 Z"
+              fill="none" stroke="#2a4a6a" stroke-width="2" stroke-dasharray="5,4" />
+            <text x="60" y="55" text-anchor="middle" fill="#2a4a6a" font-size="28" font-family="Georgia,serif" font-weight="bold">?</text>
+          </svg>
+          <div class="locked-phase-num">Phase ${p.id}</div>
+        </div>`).join("")}
+      </div>`;
+  } else {
+    lockedEl.innerHTML = "";
+  }
+}
+
+function handleUnlock() {
+  const input = document.getElementById("codeInput");
+  const code = input.value.trim().toUpperCase();
+  const fb = document.getElementById("feedback");
+  if (!code) return;
+
+  const match = phases.find(p => p.code === code);
+  if (match) {
+    if (unlocked.has(match.id)) {
+      fb.className = "feedback info";
+      fb.textContent = "Already unlocked!";
+    } else {
+      unlocked.add(match.id);
+      expandedPhase = match.id;
+      fb.className = "feedback success";
+      fb.textContent = `Phase ${match.id} unlocked: ${match.title}`;
+      render();
+      // Scroll to the new phase
+      setTimeout(() => {
+        const cards = document.querySelectorAll(".phase-card");
+        if (cards.length) cards[cards.length - 1].scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
+    }
+  } else {
+    fb.className = "feedback error";
+    fb.textContent = "Invalid code \u2014 try again";
+  }
+  input.value = "";
+  setTimeout(() => { fb.textContent = ""; }, 3000);
+}
+
+function togglePhase(id) {
+  expandedPhase = expandedPhase === id ? null : id;
+  render();
+}
+
+// Enter key support
+document.getElementById("codeInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") handleUnlock();
+});
+
+// Initial render
+render();
+</script>
+</body>
+</html>
